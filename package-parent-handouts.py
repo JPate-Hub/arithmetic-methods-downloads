@@ -1,9 +1,11 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
@@ -81,32 +83,64 @@ def gh(*args):
 
 
 def publish(built):
-    releases = json.loads(gh('api', f'repos/{REPO}/releases?per_page=100'))
-    release = next((item for item in releases if item['tag_name'] == PACK_TAG), None)
-    if release is None:
-        gh('release', 'create', PACK_TAG, '--repo', REPO, '--target', 'main', '--draft', '--latest=false',
-           '--title', 'Arithmetic Methods packs with parent handouts',
-           '--notes', 'Whole-school and Years 1–6 packs including the Parent Handouts with QR codes.')
-        releases = json.loads(gh('api', f'repos/{REPO}/releases?per_page=100'))
-        release = next(item for item in releases if item['tag_name'] == PACK_TAG)
-    endpoint = f'repos/{REPO}/releases/{release["id"]}/assets?per_page=100'
+    releases_path = f'repos/{REPO}/releases'
+    title = 'Arithmetic Methods packs with parent handouts'
+    releases = json.loads(gh('api', f'{releases_path}?per_page=100'))
+    candidates = [item for item in releases if item['tag_name'] == PACK_TAG
+                  or (item['draft'] and item['name'] == title)]
+    assert len(candidates) <= 1, 'Multiple candidate releases found'
+    if candidates:
+        release = candidates[0]
+    else:
+        release = json.loads(gh(
+            'api', '--method', 'POST', releases_path, '-f', f'tag_name={PACK_TAG}',
+            '-f', 'target_commitish=main', '-F', 'draft=true',
+            '-f', f'name={title}', '-f', 'make_latest=false',
+            '-f', 'body=Whole-school and Years 1–6 packs including the Parent Handouts with QR codes.',
+        ))
+    upload_url = release['upload_url'].split('{', 1)[0]
+    release_path = f'{releases_path}/{release["id"]}'
+    assert upload_url == f'https://uploads.github.com/{release_path}/assets'
+    endpoint = f'{release_path}/assets?per_page=100'
     assets = {item['name']: item for item in json.loads(gh('api', endpoint))}
+    expected = {item['name'] for item in built}
+    assert set(assets) <= expected, 'Unexpected assets in the release'
     for pack in built:
         name = pack['name']
         if name not in assets:
             assert release['draft'], 'Published release is missing an archive'
-            gh('release', 'upload', PACK_TAG, str(DIST / name), '--repo', REPO)
-            print(f'Uploaded {name}', flush=True)
-    assets = {item['name']: item for item in json.loads(gh('api', endpoint))}
-    assert set(assets) == {pack['name'] for pack in built}
-    for pack in built:
-        asset = assets[pack['name']]
-        assert asset['state'] == 'uploaded' and asset['size'] == pack['bytes'], pack['name']
-        assert asset['digest'] == f'sha256:{pack["sha256"]}', pack['name']
+            with (DIST / name).open('rb') as archive:
+                query = urlencode({'name': name})
+                request = Request(f'{upload_url}?{query}', data=archive, method='POST', headers={
+                    'Authorization': f'Bearer {os.environ["GH_TOKEN"]}',
+                    'Content-Type': 'application/zip',
+                    'Content-Length': str(pack['bytes']),
+                    'Accept': 'application/vnd.github+json',
+                    'User-Agent': 'Primary-Toolkit-Packager',
+                })
+                with urlopen(request, timeout=210) as response:
+                    assert response.status == 201, name
+                    assets[name] = json.load(response)
+        asset = assets[name]
+        assert asset['state'] == 'uploaded' and asset['size'] == pack['bytes'], name
+        assert asset['digest'] == f'sha256:{pack["sha256"]}', name
+        print(f'Verified release asset {name}', flush=True)
+
     if release['draft']:
-        gh('release', 'edit', PACK_TAG, '--repo', REPO, '--draft=false', '--latest=false')
-    published = json.loads(gh('api', f'repos/{REPO}/releases/tags/{PACK_TAG}'))
-    assert not published['draft']
+        published = json.loads(gh('api', '--method', 'PATCH', release_path, '-F', 'draft=false',
+                                  '-f', 'make_latest=false'))
+        assert published['tag_name'] == PACK_TAG and not published['draft']
+    for attempt in range(4):
+        try:
+            for pack in built:
+                url = f'https://github.com/{REPO}/releases/download/{PACK_TAG}/{pack["name"]}'
+                with urlopen(Request(url, method='HEAD'), timeout=45) as response:
+                    assert int(response.headers['Content-Length']) == pack['bytes'], pack['name']
+            break
+        except (HTTPError, URLError):
+            if attempt == 3:
+                raise
+            time.sleep(4 * (attempt + 1))
     print('PACK_MANIFEST=' + json.dumps(built, separators=(',', ':')), flush=True)
 
 
