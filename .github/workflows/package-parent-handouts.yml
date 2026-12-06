@@ -1,0 +1,21 @@
+name: Publish Arithmetic Methods packs with parent handouts
+on:
+  push:
+    branches: [codex/package-parent-handouts]
+    paths: [.github/workflows/package-parent-handouts.yml]
+permissions:
+  contents: write
+concurrency:
+  group: arithmetic-methods-parent-handout-packs
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify archived inputs and publish seven updated ZIPs
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json'             "repos/$GITHUB_REPOSITORY/contents/package-parent-handouts.py?ref=$GITHUB_SHA" > package-parent-handouts.py
+          python3 package-parent-handouts.py
