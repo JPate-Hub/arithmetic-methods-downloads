@@ -2,7 +2,7 @@ name: Publish Arithmetic Methods packs with parent handouts
 on:
   push:
     branches: [codex/package-parent-handouts]
-    paths: [.github/workflows/package-parent-handouts.yml]
+    paths: [.github/workflows/package-parent-handouts.yml, package-parent-handouts.py]
 permissions:
   contents: write
 concurrency:
