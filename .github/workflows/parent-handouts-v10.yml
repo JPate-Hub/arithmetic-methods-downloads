@@ -1,0 +1,24 @@
+name: Publish arithmetic packs with the updated parent handouts
+on:
+  push:
+    branches: [parent-handouts-v10]
+    paths: ['pack-sources.json', 'build_packs.py', '.github/workflows/parent-handouts-v10.yml']
+permissions:
+  contents: write
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check and repack the published resources
+        run: python3 build_packs.py
+      - name: Publish the seven verified archives together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v10-arithmetic-handouts output/*.zip --target "$GITHUB_SHA" \
+            --title "Year 1–6 Arithmetic Methods parent handouts" \
+            --notes "Updated the parent handouts in each year group pack and the whole-school pack. The other teaching resources are unchanged."

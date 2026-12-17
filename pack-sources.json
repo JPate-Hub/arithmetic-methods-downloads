@@ -1,0 +1,91 @@
+{
+  "handouts": {
+    "1": {
+      "file": "Year 1 Arithmetic Methods.pdf",
+      "bytes": 974804,
+      "sha256": "654623f2c2688ce4c1bb7fcaeb95f44494ec964ba8881b2c77854eb44d41cff7",
+      "previous": "76082c2569129c57244b686af36ef20ecfe3e14cb47133b287f7d6f05f41beb1"
+    },
+    "2": {
+      "file": "Year 2 Arithmetic Methods.pdf",
+      "bytes": 3150770,
+      "sha256": "f9c0638e2c42480db2e893d637004a28e909e919b53d191dee86ac0c57a07b25",
+      "previous": "9acc1fe95741ac7fb8314718409e0e5837159de8f4c6b8b12c67c3ee8bd1e5c7"
+    },
+    "3": {
+      "file": "Year 3 Arithmetic Methods.pdf",
+      "bytes": 2423022,
+      "sha256": "69c8810ffbed7affbc00dd094cc591387e31ac070bb4c0246b6222f095a3319c",
+      "previous": "647a710242dab296a2b179d4367a27ea9f93e4411cbfe530e3ff2d44186c9283"
+    },
+    "4": {
+      "file": "Year 4 Arithmetic Methods.pdf",
+      "bytes": 2547754,
+      "sha256": "a613770d6c1fb3947688b27458380bb9aa3299c5ca49d91eaf5c31fd2fd74ba4",
+      "previous": "0f0ba3cd5e9cefaf494f7e764af29d9d8cb18471ca70bbd981c79cb4baf2d1b2"
+    },
+    "5": {
+      "file": "Year 5 Arithmetic Methods.pdf",
+      "bytes": 4571860,
+      "sha256": "2b70273aa95ed2c07df725437709291c38400c5209a7c5735bd0c1afffa1b303",
+      "previous": "17da5c9e922757e515a8968b501aec45fae2f51aedf3afa6df96b01dae85ffe2"
+    },
+    "6": {
+      "file": "Year 6 Arithmetic Methods.pdf",
+      "bytes": 8311847,
+      "sha256": "22bfdaca2758e1487f2d6c8bc8e63ff99489c8cbf16e60f0834eb75030a1cf91",
+      "previous": "f1e88df859efbcc432545f003a62370742a06177292a356b3d52fdb8ea250905"
+    }
+  },
+  "packs": {
+    "year-1": {
+      "file": "Year 1 Arithmetic Methods.zip",
+      "bytes": 22637049,
+      "count": 327,
+      "releaseTag": "v7-parent-handouts-in-packs",
+      "releaseFile": "Year.1.Arithmetic.Methods.zip"
+    },
+    "year-2": {
+      "file": "Year 2 Arithmetic Methods.zip",
+      "bytes": 118628190,
+      "count": 838,
+      "releaseTag": "v7-parent-handouts-in-packs",
+      "releaseFile": "Year.2.Arithmetic.Methods-Download.zip"
+    },
+    "year-3": {
+      "file": "Year 3 Arithmetic Methods.zip",
+      "bytes": 101057487,
+      "count": 832,
+      "releaseTag": "v7-parent-handouts-in-packs",
+      "releaseFile": "Year.3.Arithmetic.Methods-Download.zip"
+    },
+    "year-4": {
+      "file": "Year 4 Arithmetic Methods.zip",
+      "bytes": 114178957,
+      "count": 1038,
+      "releaseTag": "v7-parent-handouts-in-packs",
+      "releaseFile": "Year.4.Arithmetic.Methods.zip"
+    },
+    "year-5": {
+      "file": "Year 5 Arithmetic Methods.zip",
+      "bytes": 178470317,
+      "count": 1534,
+      "releaseTag": "v7-parent-handouts-in-packs",
+      "releaseFile": "Year.5.Arithmetic.Methods.zip"
+    },
+    "year-6": {
+      "file": "Year 6 Arithmetic Methods.zip",
+      "bytes": 312014334,
+      "count": 2402,
+      "releaseTag": "v7-parent-handouts-in-packs",
+      "releaseFile": "Year.6.Arithmetic.Methods-Download.zip"
+    },
+    "school": {
+      "file": "Arithmetic Methods School Pack.zip",
+      "bytes": 847651302,
+      "count": 6977,
+      "releaseTag": "v9-year-4-gap-analysis",
+      "releaseFile": "Arithmetic.Methods.School.Pack.zip"
+    }
+  }
+}
